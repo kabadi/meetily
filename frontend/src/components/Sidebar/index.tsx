@@ -37,7 +37,16 @@ interface SidebarItem {
   title: string;
   type: 'folder' | 'file';
   children?: SidebarItem[];
+  createdAt?: string;
 }
+
+// Format a meeting's creation timestamp in the user's locale, e.g. "Dec 8, 2026, 9:12 AM"
+const formatMeetingDateTime = (createdAt?: string): string | null => {
+  if (!createdAt) return null;
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+};
 
 const Sidebar: React.FC = () => {
   const router = useRouter();
@@ -617,7 +626,12 @@ const Sidebar: React.FC = () => {
                     <Plus className="w-3.5 h-3.5 text-blue-600" />
                   </div>
                 )}
-                <span className="flex-1 break-words">{item.title}</span>
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <span className="break-words">{item.title}</span>
+                  {isMeetingItem && formatMeetingDateTime(item.createdAt) && (
+                    <span className="text-xs text-gray-500">{formatMeetingDateTime(item.createdAt)}</span>
+                  )}
+                </div>
                 {isMeetingItem && (
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                     <button
